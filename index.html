@@ -35,9 +35,10 @@
   .section + .section{margin-top:90px}
   .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
   /* full-width white text block between themes */
-  .band{position:fixed;left:0;right:0;bottom:0;z-index:40;height:20vh;min-height:140px;background:#fff;
+  .band{position:fixed;left:0;right:0;bottom:0;z-index:40;height:17vh;min-height:120px;background:#fff;
     padding:14px clamp(16px,2vw,32px);overflow-y:auto;overscroll-behavior:contain}
-  body{padding-bottom:max(20vh,140px)}
+  body{padding-bottom:max(17vh,120px)}
+  .band .band-title:not(.band-refs-title){margin-top:2.5em}   /* two blank lines above Reflection */
   .band .band-title.band-refs-title{margin-top:3.75em}
   .band-refs{list-style:none;margin:0;padding:0 0 12px;font-family:Arial,Helvetica,sans-serif;font-size:20pt;line-height:1.35;color:#111}
   .band-refs .ref-name{font-weight:700}
