@@ -7,6 +7,7 @@
 <meta property="og:image" content="thumb.jpg">
 <style>
   :root{
+    --gap:72px;
     --bg:#ffffff;
     --ink:#111;
     --muted:#8e8e93;
@@ -31,8 +32,8 @@
     max-width:1560px;margin:0 auto;
     padding:40px clamp(20px,4vw,48px) 200px;
   }
-  .section{display:flex;align-items:flex-start;gap:clamp(16px,2.5vw,36px)}
-  .section + .section{margin-top:90px}
+  .section{display:flex;align-items:flex-start;gap:var(--gap)}
+  .section + .section{margin-top:var(--gap)}
   .col{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
   /* full-width white text block between themes */
   .band{position:fixed;left:0;right:0;bottom:0;z-index:40;height:15vh;min-height:110px;background:#fff;
@@ -104,8 +105,8 @@
 
   /* ---------- Controls (dial + ruler) ---------- */
   .controls{
-    position:absolute;left:50%;top:100%;margin-top:16px;
-    display:flex;flex-direction:column;align-items:center;gap:12px;
+    position:absolute;left:50%;top:100%;margin-top:10px;
+    display:flex;flex-direction:column;align-items:center;gap:6px;
     opacity:0;transform:translate(-50%,6px);
     transition:opacity .35s ease, transform .35s ease;
     pointer-events:none;
@@ -113,7 +114,7 @@
   .photo.active .controls{opacity:1;transform:translate(-50%,0)}
   .modes{display:flex;gap:18px;align-items:center}
   .mode{
-    width:36px;height:36px;border-radius:50%;
+    width:28px;height:28px;border-radius:50%;font-size:11px;
     background:#f2f2f7;
     display:grid;place-items:center;
     position:relative;
@@ -133,16 +134,16 @@
   .mode:not(.on) .ring{opacity:0}
 
   .ruler{
-    position:relative;width:200px;height:22px;overflow:hidden;
+    position:relative;width:180px;height:16px;overflow:hidden;
     -webkit-mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
             mask-image:linear-gradient(90deg,transparent,#000 22%,#000 78%,transparent);
   }
   .ticks{position:absolute;left:50%;top:0;height:100%;display:flex;align-items:flex-end;will-change:transform}
-  .ticks i{display:block;width:1px;margin-right:6px;height:12px;background:#aeaeb2;flex:none}
-  .ticks i.major{height:16px;background:#636366}
+  .ticks i{display:block;width:1px;margin-right:6px;height:9px;background:#aeaeb2;flex:none}
+  .ticks i.major{height:13px;background:#636366}
   .ticks i.zero{position:relative}
   .ticks i.zero::after{content:"";position:absolute;left:-2px;top:-7px;width:5px;height:5px;border-radius:50%;background:#8e8e93}
-  .needle{position:absolute;left:50%;bottom:0;width:2px;height:20px;margin-left:-1px;background:var(--yellow);border-radius:1px}
+  .needle{position:absolute;left:50%;bottom:0;width:2px;height:15px;margin-left:-1px;background:var(--yellow);border-radius:1px}
 
   .caption{margin-top:22px;font-size:13px;color:var(--muted);text-align:center;transition:opacity .3s}
   .photo.active .caption{opacity:0}
@@ -331,8 +332,7 @@ const cards = PHOTOS.map((ph, i) => {
     ticks: el.querySelector('.ticks'),
     v: 0, mode: 'horizontal', hovering: false, seq: null, t0: 0, from: 0, raf: 0,
   };
-  el.style.width = (ph.w*100).toFixed(1) + '%';
-  el.style.alignSelf = ph.align;
+  el.style.width = '100%';
   state.ph = ph;
   if (ph.video){ state.video = el.querySelector('video'); videoObserver.observe(el); }
   render(state);
@@ -357,30 +357,24 @@ function layout(){
   if (key === currentKey) return;
   currentKey = key;
   gallery.innerHTML = '';
-  const stagger = [0, 30, 55];
-  const groups = [];
+  // one continuous masonry in theme order: every photo goes to the shortest
+  // column and every gap is the same, so the white space is even everywhere
+  const GAP = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--gap')) || 64;
+  const sec = document.createElement('div'); sec.className = 'section';
+  gallery.appendChild(sec);
+  const cols = [], h = [];
+  for (let k = 0; k < n; k++){
+    const c = document.createElement('div'); c.className = 'col';
+    sec.appendChild(c); cols.push(c); h.push(0);
+  }
+  const colW = cols[0].clientWidth;
   cards.forEach(s => {
-    if (!groups.length || groups[groups.length-1].name !== s.ph.group) groups.push({ name: s.ph.group, cards: [] });
-    groups[groups.length-1].cards.push(s);
-  });
-  groups.forEach(g => {
-    const sec = document.createElement('div'); sec.className = 'section';
-    gallery.appendChild(sec);
-    const cols = [], h = [];
-    for (let k = 0; k < n; k++){
-      const c = document.createElement('div'); c.className = 'col';
-      c.style.paddingTop = stagger[k % 3] + 'px';
-      sec.appendChild(c); cols.push(c); h.push(stagger[k % 3]);
-    }
-    const colW = cols[0].clientWidth;
-    g.cards.forEach(s => {
-      const k = h.indexOf(Math.min(...h));
-      const first = !cols[k].children.length;
-      s.el.style.marginTop = first ? '0' : s.ph.gap.toFixed(0) + 'px';
-      if (!first) h[k] += s.ph.gap;
-      cols[k].appendChild(s.el);
-      h[k] += colW * s.ph.w / s.ph.ratio;
-    });
+    const k = h.indexOf(Math.min(...h));
+    const first = !cols[k].children.length;
+    s.el.style.marginTop = first ? '0' : GAP + 'px';
+    if (!first) h[k] += GAP;
+    cols[k].appendChild(s.el);
+    h[k] += colW / s.ph.ratio;
   });
 }
 layout();
